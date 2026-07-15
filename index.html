@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Royal City RolePlay V1 - المتجر الذهبي</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            background-color: #0d0d12;
+            color: #f3f4f6;
+        }
+        .gold-glow {
+            box-shadow: 0 0 15px rgba(212, 175, 55, 0.12);
+        }
+        .gold-border {
+            border-color: rgba(212, 175, 55, 0.25);
+        }
+    </style>
+</head>
+<body class="font-sans antialiased">
+
+    <!-- شريط التنقل العلوي الملكي -->
+    <header class="bg-[#12121a] border-b gold-border px-6 py-4 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-full bg-gradient-to-tr from-amber-500 to-yellow-600 flex items-center justify-center font-bold text-black shadow-lg shadow-amber-500/20">RC</div>
+            <span class="text-xl font-extrabold tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-amber-400 to-yellow-200">Royal City RolePlay V1</span>
+        </div>
+        
+        <nav class="hidden md:flex items-center gap-6 text-gray-300">
+            <a href="#" class="hover:text-amber-400 transition flex items-center gap-2 text-amber-400 border-b-2 border-amber-500 pb-1">
+                <i class="fa-solid fa-shop"></i> المتجر
+            </a>
+        </nav>
+
+        <!-- معلومات العضو المسجل من ديسكورد -->
+        <div id="auth-section" class="flex items-center gap-4">
+            <div class="flex items-center gap-2">
+                <img id="user-avatar" src="" class="w-8 h-8 rounded-full border border-amber-500" alt="Avatar">
+                <span id="user-name" class="font-bold text-amber-400">تحميل...</span>
+            </div>
+            <a href="/logout" class="bg-red-600/10 hover:bg-red-600/30 text-red-400 border border-red-500/30 px-3 py-1.5 rounded-lg text-xs font-medium transition">
+                <i class="fa-solid fa-sign-out-alt"></i> خروج
+            </a>
+        </div>
+    </header>
+
+    <!-- المحتوى الرئيسي للمتجر والتحكم -->
+    <main class="max-w-7xl mx-auto p-6 space-y-6">
+        
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            
+            <!-- حاوية السلع البرمجية -->
+            <div id="products-container" class="lg:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- السلع تُبنى هنا ديناميكياً -->
+            </div>
+
+            <!-- كرت إضافة المنتجات للمسؤولين فقط -->
+            <div id="add-item-card" class="hidden bg-[#12121a] rounded-xl p-5 border gold-border gold-glow h-fit">
+                <h3 class="text-lg font-bold text-amber-400 mb-4 flex items-center gap-2">
+                    <i class="fa-solid fa-plus-circle"></i> إضافة سلعة جديدة (إدارة)
+                </h3>
+                <form id="add-product-form" class="space-y-4">
+                    <div>
+                        <label class="block text-xs text-gray-400 mb-1">اسم السلعة</label>
+                        <input type="text" id="prod-name" required class="w-full bg-[#1a1a24] border border-zinc-800 rounded-lg p-2.5 text-sm focus:outline-none focus:border-amber-500 text-white">
+                    </div>
+                    <div>
+                        <label class="block text-xs text-gray-400 mb-1">الوصف</label>
+                        <textarea id="prod-desc" required rows="3" class="w-full bg-[#1a1a24] border border-zinc-800 rounded-lg p-2.5 text-sm focus:outline-none focus:border-amber-500 text-white"></textarea>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs text-gray-400 mb-1">السعر ($)</label>
+                            <input type="number" id="prod-price" required class="w-full bg-[#1a1a24] border border-zinc-800 rounded-lg p-2.5 text-sm focus:outline-none focus:border-amber-500 text-white">
+                        </div>
+                        <div>
+                            <label class="block text-xs text-gray-400 mb-1">رابط صورة السلعة</label>
+                            <input type="url" id="prod-image" required class="w-full bg-[#1a1a24] border border-zinc-800 rounded-lg p-2.5 text-sm focus:outline-none focus:border-amber-500 text-white">
+                        </div>
+                    </div>
+                    <button type="submit" class="w-full bg-gradient-to-r from-amber-500 to-yellow-600 text-black font-bold py-2.5 rounded-lg hover:brightness-110 transition mt-2 shadow-lg shadow-amber-500/10">نشر السلعة بالمتجر</button>
+                </form>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- نافذة منبثقة (Modal) لتعديل السلعة للآدمن -->
+    <div id="edit-modal" class="hidden fixed inset-0 bg-black/75 flex items-center justify-center p-4 z-50">
+        <div class="bg-[#12121a] rounded-xl p-6 border gold-border gold-glow max-w-md w-full">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-lg font-bold text-amber-400"><i class="fa-solid fa-pen-to-square"></i> تعديل بيانات السلعة</h3>
+                <button onclick="closeEditModal()" class="text-gray-400 hover:text-white"><i class="fa-solid fa-xmark text-xl"></i></button>
+            </div>
+            <form id="edit-product-form" class="space-y-4">
+                <input type="hidden" id="edit-prod-id">
+                <div>
+                    <label class="block text-xs text-gray-400 mb-1">اسم السلعة الجديد</label>
+                    <input type="text" id="edit-prod-name" required class="w-full bg-[#1a1a24] border border-zinc-800 rounded-lg p-2.5 text-sm focus:outline-none focus:border-amber-500 text-white">
+                </div>
+                <div>
+                    <label class="block text-xs text-gray-400 mb-1">الوصف الجديد</label>
+                    <textarea id="edit-prod-desc" required rows="3" class="w-full bg-[#1a1a24] border border-zinc-800 rounded-lg p-2.5 text-sm focus:outline-none focus:border-amber-500 text-white"></textarea>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs text-gray-400 mb-1">السعر ($)</label>
+                        <input type="number" id="edit-prod-price" required class="w-full bg-[#1a1a24] border border-zinc-800 rounded-lg p-2.5 text-sm focus:outline-none focus:border-amber-500 text-white">
+                    </div>
+                    <div>
+                        <label class="block text-xs text-gray-400 mb-1">رابط الصورة الجديد</label>
+                        <input type="url" id="edit-prod-image" required class="w-full bg-[#1a1a24] border border-zinc-800 rounded-lg p-2.5 text-sm focus:outline-none focus:border-amber-500 text-white">
+                    </div>
+                </div>
+                <button type="submit" class="w-full bg-gradient-to-r from-amber-500 to-yellow-600 text-black font-bold py-2.5 rounded-lg hover:brightness-110 transition mt-2">حفظ التغييرات</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- المنطق البرمجي وتشغيل العمليات -->
+    <script>
+        let discordRoomUrl = "https://discord.gg/"; 
+        let currentUser = null;
+
+        // دالة لعرض المنتجات
+        async function fetchAndRenderProducts() {
+            try {
+                const response = await fetch('/api/products');
+                const products = await response.json();
+                const container = document.getElementById('products-container');
+                
+                if (products.length === 0) {
+                    container.innerHTML = `
+                        <div class="col-span-full bg-[#12121a] rounded-xl p-8 text-center border gold-border">
+                            <i class="fa-solid fa-basket-shopping text-4xl text-amber-500/50 mb-3"></i>
+                            <p class="text-gray-400">لا توجد منتجات معروضة حالياً.</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                container.innerHTML = products.map(prod => {
+                    // التحقق مما إذا كان المستخدم الإداري الحالي لعرض أزرار المسح والتعديل له
+                    const adminButtons = (currentUser && currentUser.isAdmin) ? `
+                        <div class="flex gap-2 mt-3 pt-3 border-t border-zinc-800/50 justify-end">
+                            <button onclick='openEditModal(${JSON.stringify(prod).replace(/'/g, "&apos;")})' class="bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30 text-amber-400 px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1 transition">
+                                <i class="fa-solid fa-pen"></i> تعديل
+                            </button>
+                            <button onclick="deleteProduct(${prod.id})" class="bg-red-600/10 hover:bg-red-600/20 border border-red-500/30 text-red-400 px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1 transition">
+                                <i class="fa-solid fa-trash-can"></i> حذف
+                            </button>
+                        </div>
+                    ` : '';
+
+                    return `
+                        <div class="bg-[#12121a] rounded-xl p-5 border gold-border gold-glow flex flex-col justify-between">
+                            <div>
+                                <img src="${prod.image}" class="w-full h-44 object-cover rounded-lg mb-4 border border-zinc-800" alt="${prod.name}" onerror="this.src='https://via.placeholder.com/300x180/1a1a24/d4af37?text=No+Image'">
+                                <h3 class="text-lg font-bold text-amber-400 mb-2">${prod.name}</h3>
+                                <p class="text-sm text-gray-400 mb-4 leading-relaxed">${prod.description}</p>
+                            </div>
+                            <div>
+                                <div class="flex items-center justify-between mt-4 pt-4 border-t border-zinc-800">
+                                    <span class="text-xl font-extrabold text-yellow-300">$${prod.price}</span>
+                                    <a href="${discordRoomUrl}" target="_blank" class="bg-amber-500 hover:bg-amber-600 text-black font-bold px-4 py-2 rounded-lg transition text-sm flex items-center gap-1 shadow-md shadow-amber-500/10">
+                                        <i class="fa-brands fa-discord"></i> شراء الآن
+                                    </a>
+                                </div>
+                                ${adminButtons}
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            } catch (error) {
+                console.error("فشل جلب المنتجات:", error);
+            }
+        }
+
+        // التحقق من الحساب وعرض الأدوات المخصصة
+        fetch('/api/me')
+            .then(res => res.json())
+            .then(user => {
+                currentUser = user;
+                document.getElementById('user-name').innerText = user.username;
+                document.getElementById('user-avatar').src = user.avatar || 'https://abs.twimg.com/sticky/default_profile_images/default_profile_normal.png';
+                
+                discordRoomUrl = user.roomUrl;
+
+                if (user.isAdmin) {
+                    document.getElementById('add-item-card').classList.remove('hidden');
+                }
+                
+                fetchAndRenderProducts();
+            })
+            .catch(err => {
+                window.location.href = '/login-page';
+            });
+
+        // تشغيل نموذج إضافة سلعة وإرسالها للحفظ في السيرفر
+        document.getElementById('add-product-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const payload = {
+                name: document.getElementById('prod-name').value,
+                description: document.getElementById('prod-desc').value,
+                price: document.getElementById('prod-price').value,
+                image: document.getElementById('prod-image').value
+            };
+
+            try {
+                const res = await fetch('/api/products', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                const result = await res.json();
+                if (result.success) {
+                    alert('تمت إضافة السلعة بنجاح!');
+                    document.getElementById('add-product-form').reset();
+                    fetchAndRenderProducts(); 
+                } else {
+                    alert('فشل: ' + result.message);
+                }
+            } catch (err) {
+                console.error(err);
+                alert('فشل الاتصال بالسيرفر لإضافة السلعة.');
+            }
+        });
+
+        // دالة لحذف سلعة
+        async function deleteProduct(id) {
+            if (!confirm('هل أنت متأكد من رغبتك في حذف هذه السلعة نهائياً؟')) return;
+
+            try {
+                const res = await fetch(`/api/products/${id}`, {
+                    method: 'DELETE'
+                });
+                const result = await res.json();
+                if (result.success) {
+                    alert('تم حذف السلعة بنجاح.');
+                    fetchAndRenderProducts(); // إعادة رسم السلع
+                } else {
+                    alert('خطأ: ' + result.message);
+                }
+            } catch (err) {
+                console.error(err);
+                alert('حدث خطأ أثناء الاتصال بالسيرفر لحذف المنتج.');
+            }
+        }
+
+        // دوال التحكم بالنافذة المنبثقة للتعديل
+        function openEditModal(prod) {
+            document.getElementById('edit-prod-id').value = prod.id;
+            document.getElementById('edit-prod-name').value = prod.name;
+            document.getElementById('edit-prod-desc').value = prod.description;
+            document.getElementById('edit-prod-price').value = prod.price;
+            document.getElementById('edit-prod-image').value = prod.image;
+            document.getElementById('edit-modal').classList.remove('hidden');
+        }
+
+        function closeEditModal() {
+            document.getElementById('edit-modal').classList.add('hidden');
+            document.getElementById('edit-product-form').reset();
+        }
+
+        // تشغيل معالجة التعديل وإرساله للسيرفر
+        document.getElementById('edit-product-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const id = document.getElementById('edit-prod-id').value;
+
+            const payload = {
+                name: document.getElementById('edit-prod-name').value,
+                description: document.getElementById('edit-prod-desc').value,
+                price: document.getElementById('edit-prod-price').value,
+                image: document.getElementById('edit-prod-image').value
+            };
+
+            try {
+                const res = await fetch(`/api/products/${id}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                const result = await res.json();
+                if (result.success) {
+                    alert('تم تحديث السلعة بنجاح!');
+                    closeEditModal();
+                    fetchAndRenderProducts(); // تحديث المتجر مباشرة
+                } else {
+                    alert('خطأ: ' + result.message);
+                }
+            } catch (err) {
+                console.error(err);
+                alert('فشل الاتصال بالسيرفر لحفظ التعديلات.');
+            }
+        });
+    </script>
+</body>
+</html>
